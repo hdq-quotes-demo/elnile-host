@@ -1,0 +1,8 @@
+var adminPw = app.Configuration["Seed:AdminPassword"];
+if (!string.IsNullOrWhiteSpace(adminPw))
+    using (var sc2 = app.Services.CreateScope())
+    {
+        var d2 = sc2.ServiceProvider.GetRequiredService<AppDb>();
+        var adm = await d2.Users.OrderBy(x => x.Id).FirstOrDefaultAsync(x => x.Role == ElNileEx.Api.Domain.Role.Admin);
+        if (adm is not null) { adm.PasswordHash = PasswordHasher.Hash(adminPw); await d2.SaveChangesAsync(); }
+    }
